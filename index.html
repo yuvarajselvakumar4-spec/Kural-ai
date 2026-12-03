@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KuralAI — Global Multilingual AI Voice & Action Agent Platform</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans Tamil', sans-serif;
+      background-color: #0b0f19;
+      color: #f1f5f9;
+    }
+    .glass-card {
+      background: rgba(17, 24, 39, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(12px);
+    }
+    .wave-bar {
+      width: 4px;
+      background: #38bdf8;
+      border-radius: 9999px;
+      transition: height 0.15s ease;
+    }
+    .wave-active .wave-bar {
+      animation: pulseWave 0.7s infinite ease-in-out alternate;
+    }
+    .wave-active .wave-bar:nth-child(2) { animation-delay: 0.1s; }
+    .wave-active .wave-bar:nth-child(3) { animation-delay: 0.25s; }
+    .wave-active .wave-bar:nth-child(4) { animation-delay: 0.15s; }
+    .wave-active .wave-bar:nth-child(5) { animation-delay: 0.3s; }
+    .wave-active .wave-bar:nth-child(6) { animation-delay: 0.05s; }
+    .wave-active .wave-bar:nth-child(7) { animation-delay: 0.2s; }
+    @keyframes pulseWave {
+      0% { height: 8px; opacity: 0.5; }
+      100% { height: 34px; opacity: 1; }
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-sky-500/30">
+  <!-- Top Navigation -->
+  <header class="sticky top-0 z-30 border-b border-white/10 bg-slate-950/90 backdrop-blur-md">
+    <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
+      <div class="flex items-center gap-2.5">
+        <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 text-white shadow-lg shadow-sky-500/20">
+          <i data-lucide="audio-waveform" class="h-5 w-5"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-base font-bold tracking-tight text-white">KuralAI</span>
+            <span id="active-plan-badge" class="rounded-full bg-sky-500/15 px-2 py-0.5 text-[11px] font-medium text-sky-300 border border-sky-500/30">Free Trial</span>
+          </div>
+          <p data-i18n="tagline" class="text-[11px] text-slate-400">Global Multilingual Voice & Action Agent</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <nav class="flex items-center gap-1 rounded-xl bg-slate-900 p-1 border border-white/10" role="tablist">
+          <button type="button" data-tab="builder" data-i18n="tabBuilder" class="tab-btn rounded-lg px-3 py-1.5 text-xs sm:text-sm font-medium transition bg-sky-500 text-white" aria-selected="true">1. Agent Builder</button>
+          <button type="button" data-tab="simulator" data-i18n="tabSim" class="tab-btn rounded-lg px-3 py-1.5 text-xs sm:text-sm font-medium transition text-slate-300 hover:text-white" aria-selected="false">2. Live Simulator</button>
+          <button type="button" data-tab="pricing" data-i18n="tabPricing" class="tab-btn rounded-lg px-3 py-1.5 text-xs sm:text-sm font-medium transition text-slate-300 hover:text-white" aria-selected="false">3. Pricing & SaaS</button>
+        </nav>
+
+        <!-- UI Language Switcher -->
+        <div class="inline-flex rounded-xl bg-slate-900 p-1 border border-white/10">
+          <button type="button" id="ui-en" class="rounded-lg px-2.5 py-1 text-xs font-medium bg-slate-700 text-white">EN</button>
+          <button type="button" id="ui-ta" class="rounded-lg px-2.5 py-1 text-xs font-medium text-slate-400 hover:text-white">தமிழ்</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast -->
+  <div id="toast" class="pointer-events-none fixed bottom-5 right-5 z-50 hidden items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-medium text-white shadow-xl">
+    <i data-lucide="check-circle-2" class="h-4 w-4"></i>
+    <span id="toast-msg">Saved!</span>
+  </div>
+
+  <main class="mx-auto max-w-6xl px-4 py-6">
+    <!-- TAB 1: AGENT BUILDER -->
+    <section id="panel-builder" class="tab-panel space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h1 data-i18n="builderTitle" class="text-xl sm:text-2xl font-bold text-white">Build Your Global AI Voice & Action Agent</h1>
+          <p data-i18n="builderSub" class="text-sm text-slate-400 mt-1">Launch a 24/7 multilingual voice & chat agent for any business in 2 minutes—no coding required.</p>
+        </div>
+        <button type="button" id="btn-deploy-agent" class="inline-flex items-center justify-center gap-2 rounded-xl bg-sky-500 hover:bg-sky-400 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-sky-500/25 transition">
+          <i data-lucide="rocket" class="h-4 w-4"></i>
+          <span data-i18n="deployBtn">Deploy & Test Now</span>
+        </button>
+      </div>
+
+      <!-- Industry Presets -->
+      <div class="glass-card rounded-2xl p-4 sm:p-5">
+        <div data-i18n="presetsTitle" class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-3">1-Click Industry Templates</div>
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3" id="preset-grid">
+          <button type="button" data-preset="saas" class="preset-card text-left rounded-xl border border-sky-500 bg-sky-500/10 p-3 transition">
+            <div class="flex items-center gap-2 text-sky-300 font-semibold text-sm">
+              <i data-lucide="headset" class="h-4 w-4"></i>
+              <span>Enterprise Support</span>
+            </div>
+            <p class="text-xs text-slate-400 mt-1">Ticket Triage, Billing & CRM Sync</p>
+          </button>
+          <button type="button" data-preset="ecommerce" class="preset-card text-left rounded-xl border border-white/10 bg-slate-900/70 hover:border-white/25 p-3 transition">
+            <div class="flex items-center gap-2 text-emerald-300 font-semibold text-sm">
+              <i data-lucide="shopping-bag" class="h-4 w-4"></i>
+              <span>E-Commerce D2C</span>
+            </div>
+            <p class="text-xs text-slate-400 mt-1">Order Status, Returns & COD Confirm</p>
+          </button>
+          <button type="button" data-preset="clinic" class="preset-card text-left rounded-xl border border-white/10 bg-slate-900/70 hover:border-white/25 p-3 transition">
+            <div class="flex items-center gap-2 text-rose-300 font-semibold text-sm">
+              <i data-lucide="stethoscope" class="h-4 w-4"></i>
+              <span>Healthcare Clinic</span>
+            </div>
+            <p class="text-xs text-slate-400 mt-1">Appointment Booking & Follow-up</p>
+          </button>
+          <button type="button" data-preset="realestate" class="preset-card text-left rounded-xl border border-white/10 bg-slate-900/70 hover:border-white/25 p-3 transition">
+            <div class="flex items-center gap-2 text-amber-300 font-semibold text-sm">
+              <i data-lucide="building-2" class="h-4 w-4"></i>
+              <span>Real Estate</span>
+            </div>
+            <p class="text-xs text-slate-400 mt-1">Lead Qualification & Site Visit Slot</p>
+          </button>
+        </div>
+      </div>
+
+      <!-- Configuration Form -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="lg:col-span-2 glass-card rounded-2xl p-5 space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="agent-name" data-i18n="lblName" class="block text-xs font-medium text-slate-300 mb-1.5">Agent Name</label>
+              <input id="agent-name" type="text" value="Sofia — Global AI Desk" class="w-full rounded-xl border border-white/10 bg-slate-900 px-3.5 py-2.5 text-sm text-white focus:border-sky-500 focus:outline-none">
+            </div>
+            <div>
+              <label for="agent-lang" data-i18n="lblLang" class="block text-xs font-medium text-slate-300 mb-1.5">Primary Voice Language</label>
+              <select id="agent-lang" class="w-full rounded-xl border border-white/10 bg-slate-900 px-3.5 py-2.5 text-sm text-white focus:border-sky-500 focus:outline-none">
+                <option value="en-US">English (Global / US)</option>
+                <option value="ta-IN">தமிழ் (Tamil)</option>
+                <option value="hi-IN">हिन्दी (Hindi)</option>
+                <option value="es-ES">Español (Spanish)</option>
+                <option value="ar-SA">العربية (Arabic)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="agent-voice" data-i18n="lblVoice" class="block text-xs font-medium text-slate-300 mb-1.5">Voice Persona</label>
+              <select id="agent-voice" class="w-full rounded-xl border border-white/10 bg-slate-900 px-3.5 py-2.5 text-sm text-white focus:border-sky-500 focus:outline-none">
+                <option value="female-global">Sofia — Global Support</option>
+                <option value="male-crisp">Arjun — Crisp & Direct</option>
+                <option value="female-warm">Kavya — Warm & Professional</option>
+              </select>
+            </div>
+            <div>
+              <label for="agent-speed" class="block text-xs font-medium text-slate-300 mb-1.5"><span data-i18n="lblSpeed">Response Speed</span>: <span id="speed-label" class="text-sky-400">1.0x</span></label>
+              <input id="agent-speed" type="range" min="0.8" max="1.3" step="0.1" value="1.0" class="w-full accent-sky-500 mt-2">
+            </div>
+          </div>
+
+          <div>
+            <label for="agent-greeting" data-i18n="lblGreeting" class="block text-xs font-medium text-slate-300 mb-1.5">First Greeting Message</label>
+            <input id="agent-greeting" type="text" value="Hello! Welcome to CloudOps Global Support. I'm Sofia. How can I help resolve your request today?" class="w-full rounded-xl border border-white/10 bg-slate-900 px-3.5 py-2.5 text-sm text-white focus:border-sky-500 focus:outline-none">
+          </div>
+
+          <div>
+            <label for="agent-prompt" data-i18n="lblPrompt" class="block text-xs font-medium text-slate-300 mb-1.5">AI System Instructions</label>
+            <textarea id="agent-prompt" rows="4" class="w-full rounded-xl border border-white/10 bg-slate-900 px-3.5 py-2.5 text-sm text-white focus:border-sky-500 focus:outline-none">You are a Tier-1 Global SaaS support & action agent. Help customers book demos, check order/billing status, and trigger CRM/WhatsApp confirmations concisely.</textarea>
+          </div>
+        </div>
+
+        <!-- Connected Actions -->
+        <div class="glass-card rounded-2xl p-5 flex flex-col justify-between space-y-4">
+          <div>
+            <h2 data-i18n="actionsTitle" class="text-sm font-semibold text-white mb-1">Backend Action Tools</h2>
+            <p data-i18n="actionsSub" class="text-xs text-slate-400 mb-4">Automated tasks the AI executes during live calls:</p>
+
+            <div class="space-y-3">
+              <label class="flex items-center justify-between rounded-xl border border-white/10 bg-slate-900/70 p-3 cursor-pointer">
+                <div class="flex items-center gap-2.5">
+                  <i data-lucide="calendar-check" class="h-4 w-4 text-sky-400"></i>
+                  <div>
+                    <div class="text-xs font-medium text-white">Calendar Booking</div>
+                    <div class="text-[11px] text-slate-400">Checks availability & reserves slot</div>
+                  </div>
+                </div>
+                <input type="checkbox" id="act-calendar" checked class="action-toggle h-4 w-4 accent-sky-500">
+              </label>
+
+              <label class="flex items-center justify-between rounded-xl border border-white/10 bg-slate-900/70 p-3 cursor-pointer">
+                <div class="flex items-center gap-2.5">
+                  <i data-lucide="database" class="h-4 w-4 text-emerald-400"></i>
+                  <div>
+                    <div class="text-xs font-medium text-white">CRM / Order Lookup</div>
+                    <div class="text-[11px] text-slate-400">Fetches live customer & order data</div>
+                  </div>
+                </div>
+                <input type="checkbox" id="act-crm" checked class="action-toggle h-4 w-4 accent-sky-500">
+              </label>
+
+              <label class="flex items-center justify-between rounded-xl border border-white/10 bg-slate-900/70 p-3 cursor-pointer">
+                <div class="flex items-center gap-2.5">
+                  <i data-lucide="message-circle" class="h-4 w-4 text-amber-400"></i>
+                  <div>
+                    <div class="text-xs font-medium text-white">WhatsApp / Email Alert</div>
+                    <div class="text-[11px] text-slate-400">Sends instant confirmation receipt</div>
+                  </div>
+                </div>
+                <input type="checkbox" id="act-whatsapp" checked class="action-toggle h-4 w-4 accent-sky-500">
+              </label>
+            </div>
+          </div>
+
+          <div class="rounded-xl bg-slate-900/90 border border-white/10 p-3">
+            <div class="text-[11px] font-medium text-slate-400">Website Embed Snippet</div>
+            <code id="embed-snippet" class="mt-1 block truncate text-xs text-sky-300 font-mono">&lt;script src="https://cdn.kuralai.app/widget.js" data-id="ag_saas_01"&gt;&lt;/script&gt;</code>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: LIVE SIMULATOR -->
+    <section id="panel-simulator" class="tab-panel hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h1 data-i18n="simTitle" class="text-xl sm:text-2xl font-bold text-white">Live Voice & Action Simulator</h1>
+          <p data-i18n="simSub" class="text-sm text-slate-400 mt-1">Test how your AI agent talks to customers and triggers backend actions in real time.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" id="btn-mute" class="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-slate-900 px-3 py-2 text-xs font-medium text-slate-300 hover:text-white">
+            <i data-lucide="volume-2" class="h-4 w-4"></i>
+            <span id="mute-label">Voice On</span>
+          </button>
+          <button type="button" id="btn-reset-sim" class="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-slate-900 px-3 py-2 text-xs font-medium text-slate-300 hover:text-white">
+            <i data-lucide="rotate-ccw" class="h-4 w-4"></i>
+            <span>Reset</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="lg:col-span-2 glass-card rounded-2xl p-5 flex flex-col justify-between min-h-[460px]">
+          <div class="flex items-center justify-between border-b border-white/10 pb-4">
+            <div class="flex items-center gap-3">
+              <div class="flex h-10 w-10 items-center justify-center rounded-full bg-sky-500/20 text-sky-400">
+                <i data-lucide="bot" class="h-5 w-5"></i>
+              </div>
+              <div>
+                <div id="sim-agent-name" class="text-sm font-semibold text-white">Sofia — Global AI Desk</div>
+                <div class="flex items-center gap-2 text-xs text-slate-400">
+                  <span id="sim-lang-badge" class="rounded bg-slate-800 px-1.5 py-0.5 text-[11px]">English (en-US)</span>
+                  <span id="call-status" class="text-emerald-400">● Ready</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-3">
+              <div id="waveform" class="flex items-center gap-1 h-9 px-2">
+                <div class="wave-bar h-2"></div>
+                <div class="wave-bar h-3"></div>
+                <div class="wave-bar h-2"></div>
+                <div class="wave-bar h-4"></div>
+                <div class="wave-bar h-2"></div>
+                <div class="wave-bar h-3"></div>
+                <div class="wave-bar h-2"></div>
+              </div>
+              <button type="button" id="btn-toggle-call" class="inline-flex items-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 px-4 py-2 text-xs font-semibold text-white transition">
+                <i data-lucide="phone-call" class="h-4 w-4"></i>
+                <span id="call-btn-text">Start Call</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="chat-log" class="flex-1 overflow-y-auto py-4 space-y-3 max-h-72 pr-1">
+            <div class="text-center text-xs text-slate-500 py-8">
+              Click "Start Call" or choose a quick test prompt below.
+            </div>
+          </div>
+
+          <div class="border-t border-white/10 pt-4 space-y-3">
+            <div class="flex flex-wrap gap-2" id="quick-prompts">
+              <button type="button" class="quick-msg rounded-full border border-white/10 bg-slate-900 hover:bg-slate-800 px-3 py-1 text-xs text-slate-300 transition">Book an appointment for tomorrow at 11 AM</button>
+              <button type="button" class="quick-msg rounded-full border border-white/10 bg-slate-900 hover:bg-slate-800 px-3 py-1 text-xs text-slate-300 transition">Where is my Order #4821?</button>
+              <button type="button" class="quick-msg rounded-full border border-white/10 bg-slate-900 hover:bg-slate-800 px-3 py-1 text-xs text-slate-300 transition">நாளை காலை 11 மணிக்கு Appointment வேண்டும்</button>
+            </div>
+
+            <form id="sim-form" class="flex gap-2">
+              <input id="sim-input" type="text" placeholder="Type as a customer..." class="flex-1 rounded-xl border border-white/10 bg-slate-900 px-3.5 py-2.5 text-sm text-white focus:border-sky-500 focus:outline-none">
+              <button type="submit" class="inline-flex items-center gap-1.5 rounded-xl bg-sky-500 hover:bg-sky-400 px-4 py-2.5 text-sm font-semibold text-white transition">
+                <i data-lucide="send" class="h-4 w-4"></i>
+                <span>Send</span>
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Action Log -->
+        <div class="glass-card rounded-2xl p-5 flex flex-col">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-sm font-semibold text-white">Live Action Execution Log</h2>
+            <span class="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[11px] text-emerald-300">Auto-Triggered</span>
+          </div>
+          <p class="text-xs text-slate-400 mb-4">Backend APIs triggered automatically during the call:</p>
+
+          <div id="action-log" class="flex-1 space-y-2.5 overflow-y-auto max-h-80">
+            <div class="rounded-xl border border-white/5 bg-slate-900/60 p-3 text-xs text-slate-500">
+              Waiting for call or customer message...
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: PRICING & SAAS REVENUE -->
+    <section id="panel-pricing" class="tab-panel hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h1 data-i18n="pricingTitle" class="text-xl sm:text-2xl font-bold text-white">Monthly Subscription & Global SaaS Pricing</h1>
+          <p data-i18n="pricingSub" class="text-sm text-slate-400 mt-1">Self-serve recurring plans built for global SMBs and enterprises.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="inline-flex rounded-xl bg-slate-900 p-1 border border-white/10">
+            <button type="button" id="cur-usd" class="cur-btn rounded-lg px-3 py-1 text-xs font-medium bg-sky-500 text-white">$ USD</button>
+            <button type="button" id="cur-inr" class="cur-btn rounded-lg px-3 py-1 text-xs font-medium text-slate-300">₹ INR</button>
+          </div>
+          <button type="button" id="btn-billing-cycle" class="rounded-xl border border-white/10 bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-300 hover:text-white">
+            Billing: <span id="cycle-label" class="text-sky-400">Monthly</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <div class="glass-card rounded-2xl p-5 flex flex-col justify-between">
+          <div>
+            <div class="text-sm font-semibold text-slate-300">Starter</div>
+            <div class="mt-2 flex items-baseline gap-1">
+              <span id="price-starter" class="text-3xl font-bold text-white">$99</span>
+              <span class="text-xs text-slate-400">/ month</span>
+            </div>
+            <p class="mt-2 text-xs text-slate-400">For solo clinics, agencies & local shops</p>
+            <ul class="mt-4 space-y-2 text-xs text-slate-300">
+              <li class="flex items-center gap-2"><i data-lucide="check" class="h-4 w-4 text-emerald-400"></i> 1 AI Voice Agent (2 Languages)</li>
+              <li class="flex items-center gap-2"><i data-lucide="check" class="h-4 w-4 text-emerald-400"></i> 1,000 Voice Minutes / month</li>
+              <li class="flex items-center gap-2"><i data-lucide="check" class="h-4 w-4 text-emerald-400"></i> Google Calendar Integration</li>
+            </ul>
+          </div>
+          <button type="button" data-plan="Starter" class="sub-btn mt-6 w-full rounded-xl border border-white/15 bg-slate-800 hover:bg-slate-700 py-2.5 text-sm font-semibold text-white transition">Start Starter Plan</button>
+        </div>
+
+        <div class="glass-card rounded-2xl p-5 flex flex-col justify-between border-sky-500/60 ring-1 ring-sky-500/30 relative">
+          <span class="absolute -top-3 right-4 rounded-full bg-sky-500 px-3 py-0.5 text-[11px] font-semibold text-white">Most Popular</span>
+          <div>
+            <div class="text-sm font-semibold text-sky-300">Growth</div>
+            <div class="mt-2 flex items-baseline gap-1">
+              <span id="price-growth" class="text-3xl font-bold text-white">$299</span>
+              <span class="text-xs text-slate-400">/ month</span>
+            </div>
+            <p class="mt-2 text-xs text-slate-400">For D2C brands, real estate & growing teams</p>
+            <ul class="mt-4 space-y-2 text-xs text-slate-300">
+              <li class="flex items-center gap-2"><i data-lucide="check" class="h-4 w-4 text-emerald-400"></i> 5 AI Voice Agents (15+ Languages)</li>
+              <li class="flex items-center gap-2"><i data-lucide="check" class="h-4 w-4 text-emerald-400"></i> 5,000 Voice Minutes / month</li>
+              <li class="flex items-center gap-2"><i data-lucide="check" class="h-4 w-4 text-emerald-400"></i> CRM + WhatsApp + Shopify Sync</li>
+            </ul>
+          </div>
+          <button type="button" data-plan="Growth" class="sub-btn mt-6 w-full rounded-xl bg-sky-500 hover:bg-sky-400 py-2.5 text-sm font-semibold text-white shadow-lg shadow-sky-500/25 transition">Subscribe Growth</button>
+        </div>
+
+        <div class="glass-card rounded-2xl p-5 flex flex-col justify-between">
+          <div>
+            <div class="text-sm font-semibold text-purple-300">Enterprise Global</div>
+            <div class="mt-2 flex items-baseline gap-1">
+              <span id="price-enterprise" class="text-3xl font-bold text-white">$1,199</span>
+              <span class="text-xs text-slate-400">/ month</span>
+            </div>
+            <p class="mt-2 text-xs text-slate-400">For global enterprises & call centers</p>
+            <ul class="mt-4 space-y-2 text-xs text-slate-300">
+              <li class="flex items-center gap-2"><i data-lucide="check" class="h-4 w-4 text-emerald-400"></i> Unlimited Agents (30+ Languages)</li>
+              <li class="flex items-center gap-2"><i data-lucide="check" class="h-4 w-4 text-emerald-400"></i> 25,000+ Minutes + Custom Voice</li>
+              <li class="flex items-center gap-2"><i data-lucide="check" class="h-4 w-4 text-emerald-400"></i> SOC 2 / HIPAA + Dedicated SLA</li>
+            </ul>
+          </div>
+          <button type="button" data-plan="Enterprise" class="sub-btn mt-6 w-full rounded-xl border border-white/15 bg-slate-800 hover:bg-slate-700 py-2.5 text-sm font-semibold text-white transition">Contact / Subscribe</button>
+        </div>
+      </div>
+
+      <!-- Revenue Simulator -->
+      <div class="glass-card rounded-2xl p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+          <div>
+            <h2 data-i18n="revTitle" class="text-base font-semibold text-white">SaaS Revenue Estimator (MRR / ARR)</h2>
+            <p data-i18n="revSub" class="text-xs text-slate-400">Slide customer count to project monthly & annual recurring revenue.</p>
+          </div>
+          <div class="text-right">
+            <div class="text-xs text-slate-400">Annual Recurring Revenue (ARR)</div>
+            <div id="sim-arr" class="text-xl font-bold text-emerald-400">$0.36M / year</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 items-center">
+          <div>
+            <label for="rev-clients" class="flex justify-between text-xs font-medium text-slate-300 mb-2">
+              <span>Active Growth Plan Subscribers</span>
+              <span id="rev-clients-val" class="text-sky-400 font-semibold">100 Clients</span>
+            </label>
+            <input id="rev-clients" type="range" min="5" max="1000" step="5" value="100" class="w-full accent-sky-500">
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div class="rounded-xl bg-slate-900/80 border border-white/10 p-3">
+              <div class="text-[11px] text-slate-400">Monthly Recurring (MRR)</div>
+              <div id="sim-mrr" class="text-base font-bold text-white mt-0.5">$30K</div>
+            </div>
+            <div class="rounded-xl bg-slate-900/80 border border-white/10 p-3">
+              <div class="text-[11px] text-slate-400">At 1,000 Subscribers</div>
+              <div id="sim-1k" class="text-base font-bold text-sky-300 mt-0.5">$3.59M / yr</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Checkout Modal -->
+  <div id="checkout-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
+    <div class="w-full max-w-md rounded-2xl border border-white/10 bg-slate-900 p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-bold text-white">Subscription Checkout</h3>
+        <button type="button" id="btn-close-modal" class="text-slate-400 hover:text-white">
+          <i data-lucide="x" class="h-5 w-5"></i>
+        </button>
+      </div>
+      <div class="rounded-xl bg-slate-800/80 p-3.5 mb-4 flex items-center justify-between">
+        <div>
+          <div id="modal-plan-name" class="text-sm font-semibold text-white">Growth Plan</div>
+          <div id="modal-plan-cycle" class="text-xs text-slate-400">Monthly Auto-Renew</div>
+        </div>
+        <div id="modal-plan-price" class="text-lg font-bold text-sky-400">$299</div>
+      </div>
+      <form id="checkout-form" class="space-y-3">
+        <div>
+          <label class="block text-xs text-slate-300 mb-1">Business Email</label>
+          <input type="email" required placeholder="founder@company.com" class="w-full rounded-xl border border-white/10 bg-slate-950 px-3 py-2 text-sm text-white focus:border-sky-500 focus:outline-none">
+        </div>
+        <div>
+          <label class="block text-xs text-slate-300 mb-1">Payment Method</label>
+          <select class="w-full rounded-xl border border-white/10 bg-slate-950 px-3 py-2 text-sm text-white focus:border-sky-500 focus:outline-none">
+            <option>Credit Card / Stripe / Lemon Squeezy (Global)</option>
+            <option>UPI AutoPay / Razorpay (India)</option>
+          </select>
+        </div>
+        <button type="submit" class="w-full rounded-xl bg-emerald-600 hover:bg-emerald-500 py-2.5 text-sm font-semibold text-white transition mt-2">
+          Activate Subscription
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const UI_STRINGS = {
+      en: {
+        tagline: "Global Multilingual Voice & Action Agent",
+        tabBuilder: "1. Agent Builder",
+        tabSim: "2. Live Simulator",
+        tabPricing: "3. Pricing & SaaS",
+        builderTitle: "Build Your Global AI Voice & Action Agent",
+        builderSub: "Launch a 24/7 multilingual voice & chat agent for any business in 2 minutes—no coding required.",
+        deployBtn: "Deploy & Test Now",
+        presetsTitle: "1-Click Industry Templates",
+        lblName: "Agent Name",
+        lblLang: "Primary Voice Language",
+        lblVoice: "Voice Persona",
+        lblSpeed: "Response Speed",
+        lblGreeting: "First Greeting Message",
+        lblPrompt: "AI System Instructions",
+        actionsTitle: "Backend Action Tools",
+        actionsSub: "Automated tasks the AI executes during live calls:",
+        simTitle: "Live Voice & Action Simulator",
+        simSub: "Test how your AI agent talks to customers and triggers backend actions in real time.",
+        pricingTitle: "Monthly Subscription & Global SaaS Pricing",
+        pricingSub: "Self-serve recurring plans built for global SMBs and enterprises.",
+        revTitle: "SaaS Revenue Estimator (MRR / ARR)",
+        revSub: "Slide customer count to project monthly & annual recurring revenue."
+      },
+      ta: {
+        tagline: "உலகளாவிய பன்மொழி Voice & Action Agent",
+        tabBuilder: "1. Agent உருவாக்கி",
+        tabSim: "2. நேரடி சோதனை",
+        tabPricing: "3. சந்தா & வருமானம்",
+        builderTitle: "உங்கள் உலகளாவிய AI Voice Agent-ஐ உருவாக்குங்கள்",
+        builderSub: "Coding இல்லாமல் 2 நிமிடத்தில் எந்தத் துறைக்கும் பன்மொழி Voice & Action Agent-ஐத் தயார் செய்யலாம்.",
+        deployBtn: "Deploy & Test Now",
+        presetsTitle: "துறை மாதிரிகள் (1-Click Templates)",
+        lblName: "Agent பெயர்",
+        lblLang: "முதன்மை மொழி (Language)",
+        lblVoice: "குரல் (Voice Persona)",
+        lblSpeed: "பதில் வேகம் (Response Speed)",
+        lblGreeting: "முதல் வரவேற்பு (Greeting Message)",
+        lblPrompt: "AI வழிகாட்டுதல் (System Prompt)",
+        actionsTitle: "Backend Action Tools",
+        actionsSub: "அழைப்பின்போதே AI தானாகச் செய்ய வேண்டிய வேலைகள்:",
+        simTitle: "நேரடி Voice & Action Simulator",
+        simSub: "உங்கள் Agent வாடிக்கையாளருடன் எப்படிப் பேசி, Backend வேலைகளை முடிக்கிறது எனச் சோதிக்கவும்.",
+        pricingTitle: "Monthly Subscription & Global SaaS Pricing",
+        pricingSub: "உலகளாவிய வாடிக்கையாளர்களுக்கு Self-Serve முறையில் விற்கும் சந்தாத் திட்டங்கள்.",
+        revTitle: "SaaS வருமானக் கணிப்பான் (MRR / ARR)",
+        revSub: "வாடிக்கையாளர்கள் எண்ணிக்கையை நகர்த்தி மாதாந்திர & ஆண்டு வருமானத்தைப் பாருங்கள்."
+      }
+    };
+
+    const PRESETS = {
+      saas: {
+        name: "Sofia — Global AI Desk",
+        lang: "en-US",
+        greeting: "Hello! Welcome to CloudOps Global Support. I'm Sofia. How can I help resolve your request today?",
+        prompt: "You are a Tier-1 Global SaaS support & action agent. Help customers book demos, check order/billing status, and trigger CRM/WhatsApp confirmations concisely."
+      },
+      ecommerce: {
+        name: "Riya — D2C Order Support",
+        lang: "en-US",
+        greeting: "Hello! Welcome to Aura Lifestyle support. I'm Riya. Need help tracking an order or processing a return?",
+        prompt: "You are an e-commerce support agent. Look up order status from CRM, handle return/exchange requests, and trigger WhatsApp tracking links."
+      },
+      clinic: {
+        name: "Kavya — Clinic Assistant",
+        lang: "ta-IN",
+        greeting: "வணக்கம்! அப்பல்லோ டென்டல் கிளினிக்கிற்கு வரவேற்கிறோம். நான் காவ்யா. உங்களுக்கு எப்படி உதவலாம்?",
+        prompt: "நீங்கள் ஒரு மருத்துவ கிளினிக் வரவேற்பாளர். நோயாளிகளின் பெயர் மற்றும் விருப்ப நேரத்தைக் கேட்டு, Google Calendar-ல் Appointment பதிவு செய்ய வேண்டும்."
+      },
+      realestate: {
+        name: "Vikram — Property Advisor",
+        lang: "en-US",
+        greeting: "Hi! I'm Vikram from GreenValley Realty. Would you like to schedule a property tour or check pricing?",
+        prompt: "You are a real estate advisor. Qualify the buyer's budget and preferred location, then book a site visit slot."
+      }
+    };
+
+    const LANG_LABELS = {
+      "en-US": "English (en-US)",
+      "ta-IN": "தமிழ் (ta-IN)",
+      "hi-IN": "हिन्दी (hi-IN)",
+      "es-ES": "Español (es-ES)",
+      "ar-SA": "العربية (ar-SA)"
+    };
+
+    let state = {
+      uiLang: "en",
+      currency: "USD",
+      annual: false,
+      inCall: false,
+      muted: false,
+      selectedPlan: "Growth"
+    };
+
+    function applyUiLang(lang) {
+      state.uiLang = lang;
+      const dict = UI_STRINGS[lang];
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.getAttribute("data-i18n");
+        if (dict[key]) el.textContent = dict[key];
+      });
+      document.getElementById("ui-en").className = lang === "en" ? "rounded-lg px-2.5 py-1 text-xs font-medium bg-slate-700 text-white" : "rounded-lg px-2.5 py-1 text-xs font-medium text-slate-400 hover:text-white";
+      document.getElementById("ui-ta").className = lang === "ta" ? "rounded-lg px-2.5 py-1 text-xs font-medium bg-slate-700 text-white" : "rounded-lg px-2.5 py-1 text-xs font-medium text-slate-400 hover:text-white";
+    }
+
+    document.getElementById("ui-en").addEventListener("click", () => applyUiLang("en"));
+    document.getElementById("ui-ta").addEventListener("click", () => applyUiLang("ta"));
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      document.getElementById("toast-msg").textContent = msg;
+      toast.classList.remove("hidden");
+      toast.classList.add("flex");
+      setTimeout(() => {
+        toast.classList.add("hidden");
+        toast.classList.remove("flex");
+      }, 2600);
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
+      document.getElementById(`panel-${tabName}`).classList.remove("hidden");
+      document.querySelectorAll(".tab-btn").forEach(b => {
+        const active = b.dataset.tab === tabName;
+        b.classList.toggle("bg-sky-500", active);
+        b.classList.toggle("text-white", active);
+        b.classList.toggle("text-slate-300", !active);
+        b.setAttribute("aria-selected", active ? "true" : "false");
+      });
+    }
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    document.querySelectorAll(".preset-card").forEach(card => {
+      card.addEventListener("click", () => {
+        const p = PRESETS[card.dataset.preset];
+        if (!p) return;
+        document.querySelectorAll(".preset-card").forEach(c => {
+          c.classList.remove("border-sky-500", "bg-sky-500/10");
+          c.classList.add("border-white/10", "bg-slate-900/70");
+        });
+        card.classList.add("border-sky-500", "bg-sky-500/10");
+        card.classList.remove("border-white/10", "bg-slate-900/70");
+
+        document.getElementById("agent-name").value = p.name;
+        document.getElementById("agent-lang").value = p.lang;
+        document.getElementById("agent-greeting").value = p.greeting;
+        document.getElementById("agent-prompt").value = p.prompt;
+        document.getElementById("embed-snippet").textContent = `<script src="https://cdn.kuralai.app/widget.js" data-id="ag_${card.dataset.preset}_01"></` + `script>`;
+        syncSimulatorHeader();
+        showToast(`${p.name} template loaded!`);
+      });
+    });
+
+    document.getElementById("agent-speed").addEventListener("input", e => {
+      document.getElementById("speed-label").textContent = `${parseFloat(e.target.value).toFixed(1)}x`;
+    });
+
+    function syncSimulatorHeader() {
+      const name = document.getElementById("agent-name").value.trim() || "AI Agent";
+      const lang = document.getElementById("agent-lang").value;
+      document.getElementById("sim-agent-name").textContent = name;
+      document.getElementById("sim-lang-badge").textContent = LANG_LABELS[lang] || lang;
+    }
+
+    document.getElementById("btn-deploy-agent").addEventListener("click", () => {
+      syncSimulatorHeader();
+      switchTab("simulator");
+      showToast("Agent Deployed! Ready to test in Live Simulator.");
+    });
+
+    function speakText(text) {
+      if (state.muted || !("speechSynthesis" in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = document.getElementById("agent-lang").value;
+        utter.rate = parseFloat(document.getElementById("agent-speed").value || "1.0");
+        window.speechSynthesis.speak(utter);
+      } catch (e) {}
+    }
+
+    function appendMessage(role, text) {
+      const log = document.getElementById("chat-log");
+      if (log.querySelector(".text-center")) log.innerHTML = "";
+      const wrap = document.createElement("div");
+      wrap.className = role === "user" ? "flex justify-end" : "flex justify-start";
+      const bubble = document.createElement("div");
+      bubble.className = role === "user"
+        ? "max-w-[80%] rounded-2xl rounded-br-sm bg-sky-600 px-3.5 py-2 text-xs sm:text-sm text-white"
+        : "max-w-[80%] rounded-2xl rounded-bl-sm bg-slate-800 border border-white/10 px-3.5 py-2 text-xs sm:text-sm text-slate-100";
+      bubble.textContent = text;
+      wrap.appendChild(bubble);
+      log.appendChild(wrap);
+      log.scrollTop = log.scrollHeight;
+    }
+
+    function addActionLog(tool, detail) {
+      const box = document.getElementById("action-log");
+      if (box.querySelector(".text-slate-500")) box.innerHTML = "";
+      const item = document.createElement("div");
+      item.className = "rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3 text-xs";
+      const time = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      item.innerHTML = `<div class="flex justify-between text-emerald-300 font-semibold"><span>${tool}</span><span class="text-[10px] text-slate-400">${time}</span></div><div class="text-slate-200 mt-1">${detail}</div>`;
+      box.prepend(item);
+    }
+
+    async function handleUserQuery(query) {
+      if (!query.trim()) return;
+      appendMessage("user", query);
+      const lang = document.getElementById("agent-lang").value;
+      const agentName = document.getElementById("agent-name").value.trim();
+      const systemPrompt = document.getElementById("agent-prompt").value.trim();
+      const hasCal = document.getElementById("act-calendar").checked;
+      const hasCrm = document.getElementById("act-crm").checked;
+      const hasWa = document.getElementById("act-whatsapp").checked;
+      const q = query.toLowerCase();
+
+      if (q.includes("appointment") || q.includes("மணி") || q.includes("visit") || q.includes("book")) {
+        if (hasCal) addActionLog("Google Calendar API", "Slot Check & Booking Triggered");
+        if (hasWa) addActionLog("WhatsApp / Email API", "Confirmation sent");
+      } else if (q.includes("order") || q.includes("4821") || q.includes("track")) {
+        if (hasCrm) addActionLog("CRM / Order Lookup", "Fetched Order #4821");
+      } else if (hasCrm) {
+        addActionLog("CRM Lead Sync", "Logged customer inquiry");
+      }
+
+      try {
+        const res = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message: query, systemPrompt, language: lang, agentName })
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (data.reply) {
+            appendMessage("agent", data.reply);
+            speakText(data.reply);
+            return;
+          }
+        }
+      } catch (e) {}
+
+      const isTamil = lang === "ta-IN" || /[\u0B80-\u0BFF]/.test(query);
+      let reply = "";
+      if (q.includes("appointment") || q.includes("மணி") || q.includes("visit") || q.includes("book")) {
+        reply = isTamil
+          ? "கண்டிப்பாக! நாளை காலை 11:00 மணிக்கு உங்கள் Appointment-ஐப் பதிவு செய்துவிட்டேன்."
+          : "Sure! I've booked your appointment for tomorrow at 11:00 AM and sent a confirmation.";
+      } else if (q.includes("order") || q.includes("4821") || q.includes("track")) {
+        reply = isTamil
+          ? "உங்கள் Order #4821 தற்போது அனுப்பப்பட்டுவிட்டது; நாளை மாலைக்குள் டெலிவரி ஆகும்."
+          : "Order #4821 is currently in transit at the regional hub and arrives tomorrow evening.";
+      } else {
+        reply = isTamil
+          ? "நம் சேவைகள் காலை 9 முதல் இரவு 8 மணி வரை கிடைக்கும். மேலும் என்ன உதவி வேண்டும்?"
+          : "We're available 9 AM to 8 PM daily. Would you like me to book a demo or check an order?";
+      }
+      appendMessage("agent", reply);
+      speakText(reply);
+    }
+
+    document.getElementById("btn-toggle-call").addEventListener("click", () => {
+      state.inCall = !state.inCall;
+      const btn = document.getElementById("btn-toggle-call");
+      const btnText = document.getElementById("call-btn-text");
+      const status = document.getElementById("call-status");
+      const wave = document.getElementById("waveform");
+
+      if (state.inCall) {
+        btn.classList.remove("bg-emerald-600", "hover:bg-emerald-500");
+        btn.classList.add("bg-rose-600", "hover:bg-rose-500");
+        btnText.textContent = "End Call";
+        status.textContent = "● Live Connected";
+        wave.classList.add("wave-active");
+        const greeting = document.getElementById("agent-greeting").value.trim();
+        appendMessage("agent", greeting);
+        speakText(greeting);
+        addActionLog("Voice Gateway", "WebRTC / SIP Session Started");
+      } else {
+        btn.classList.add("bg-emerald-600", "hover:bg-emerald-500");
+        btn.classList.remove("bg-rose-600", "hover:bg-rose-500");
+        btnText.textContent = "Start Call";
+        status.textContent = "● Ready";
+        wave.classList.remove("wave-active");
+        if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      }
+    });
+
+    document.getElementById("btn-mute").addEventListener("click", () => {
+      state.muted = !state.muted;
+      document.getElementById("mute-label").textContent = state.muted ? "Muted" : "Voice On";
+      if (state.muted && "speechSynthesis" in window) window.speechSynthesis.cancel();
+    });
+
+    document.getElementById("btn-reset-sim").addEventListener("click", () => {
+      document.getElementById("chat-log").innerHTML = `<div class="text-center text-xs text-slate-500 py-8">Click "Start Call" or choose a quick test prompt below.</div>`;
+      document.getElementById("action-log").innerHTML = `<div class="rounded-xl border border-white/5 bg-slate-900/60 p-3 text-xs text-slate-500">Waiting for call or customer message...</div>`;
+    });
+
+    document.querySelectorAll(".quick-msg").forEach(btn => {
+      btn.addEventListener("click", () => handleUserQuery(btn.textContent));
+    });
+
+    document.getElementById("sim-form").addEventListener("submit", e => {
+      e.preventDefault();
+      const input = document.getElementById("sim-input");
+      const val = input.value;
+      input.value = "";
+      handleUserQuery(val);
+    });
+
+    const PRICES = {
+      USD: { Starter: 99, Growth: 299, Enterprise: 1199, sym: "$" },
+      INR: { Starter: 7999, Growth: 24999, Enterprise: 99000, sym: "₹" }
+    };
+
+    function renderPricing() {
+      const p = PRICES[state.currency];
+      const mult = state.annual ? 0.8 : 1;
+      const fmt = v => `${p.sym}${Math.round(v * mult).toLocaleString(state.currency === "INR" ? "en-IN" : "en-US")}`;
+      document.getElementById("price-starter").textContent = fmt(p.Starter);
+      document.getElementById("price-growth").textContent = fmt(p.Growth);
+      document.getElementById("price-enterprise").textContent = fmt(p.Enterprise);
+      updateRevenueCalc();
+    }
+
+    function updateRevenueCalc() {
+      const clients = parseInt(document.getElementById("rev-clients").value, 10);
+      document.getElementById("rev-clients-val").textContent = `${clients} Clients`;
+      const p = PRICES[state.currency];
+      const unit = Math.round(p.Growth * (state.annual ? 0.8 : 1));
+      const mrr = clients * unit;
+      const arr = mrr * 12;
+
+      if (state.currency === "INR") {
+        document.getElementById("sim-mrr").textContent = `₹${(mrr / 100000).toFixed(2)} L`;
+        document.getElementById("sim-arr").textContent = `₹${(arr / 10000000).toFixed(2)} Cr / year`;
+        document.getElementById("sim-1k").textContent = `₹${((1000 * unit * 12) / 10000000).toFixed(2)} Cr / yr`;
+      } else {
+        document.getElementById("sim-mrr").textContent = `$${Math.round(mrr / 1000).toLocaleString()}K`;
+        document.getElementById("sim-arr").textContent = `$${(arr / 1000000).toFixed(2)}M / year`;
+        document.getElementById("sim-1k").textContent = `$${((1000 * unit * 12) / 1000000).toFixed(2)}M / yr`;
+      }
+    }
+
+    document.getElementById("cur-inr").addEventListener("click", () => {
+      state.currency = "INR";
+      document.getElementById("cur-inr").className = "cur-btn rounded-lg px-3 py-1 text-xs font-medium bg-sky-500 text-white";
+      document.getElementById("cur-usd").className = "cur-btn rounded-lg px-3 py-1 text-xs font-medium text-slate-300";
+      renderPricing();
+    });
+
+    document.getElementById("cur-usd").addEventListener("click", () => {
+      state.currency = "USD";
+      document.getElementById("cur-usd").className = "cur-btn rounded-lg px-3 py-1 text-xs font-medium bg-sky-500 text-white";
+      document.getElementById("cur-inr").className = "cur-btn rounded-lg px-3 py-1 text-xs font-medium text-slate-300";
+      renderPricing();
+    });
+
+    document.getElementById("btn-billing-cycle").addEventListener("click", () => {
+      state.annual = !state.annual;
+      document.getElementById("cycle-label").textContent = state.annual ? "Annual (20% Off)" : "Monthly";
+      renderPricing();
+    });
+
+    document.getElementById("rev-clients").addEventListener("input", updateRevenueCalc);
+
+    document.querySelectorAll(".sub-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.selectedPlan = btn.dataset.plan;
+        const p = PRICES[state.currency];
+        const mult = state.annual ? 0.8 : 1;
+        const price = `${p.sym}${Math.round(p[state.selectedPlan] * mult).toLocaleString(state.currency === "INR" ? "en-IN" : "en-US")}`;
+        document.getElementById("modal-plan-name").textContent = `${state.selectedPlan} Plan`;
+        document.getElementById("modal-plan-cycle").textContent = state.annual ? "Annual Billing (20% Off)" : "Monthly Auto-Renew";
+        document.getElementById("modal-plan-price").textContent = price;
+        const modal = document.getElementById("checkout-modal");
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+      });
+    });
+
+    document.getElementById("btn-close-modal").addEventListener("click", () => {
+      const modal = document.getElementById("checkout-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    });
+
+    document.getElementById("checkout-form").addEventListener("submit", e => {
+      e.preventDefault();
+      const modal = document.getElementById("checkout-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+      document.getElementById("active-plan-badge").textContent = `${state.selectedPlan} Active`;
+      showToast(`${state.selectedPlan} Subscription Activated!`);
+    });
+
+    if (window.lucide) {
+      window.lucide.createIcons();
+    }
+    syncSimulatorHeader();
+    renderPricing();
+  </script>
+</body>
+</html>
